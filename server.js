@@ -51,6 +51,12 @@ function setSecurityHeaders(res) {
 }
 
 function getClientIp(req) {
+  if (process.env.RENDER === "true") {
+    for (const header of ["true-client-ip", "cf-connecting-ip"]) {
+      const candidate = req.headers[header];
+      if (typeof candidate === "string" && isIP(candidate.trim())) return candidate.trim();
+    }
+  }
   if (process.env.TRUST_PROXY === "1") {
     const forwarded = req.headers["x-forwarded-for"];
     const candidate = typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "";
@@ -86,16 +92,19 @@ function applyRateLimit(req, res) {
 }
 
 function checkRequestOrigin(req) {
-  if (req.headers["sec-fetch-site"] === "cross-site") {
-    throw new HttpError(403, "Requête refusée.");
-  }
   const origin = req.headers.origin;
-  if (!origin) return;
+  const allowedOrigin = process.env.FRONTEND_ORIGIN || "";
+  if (!origin) {
+    if (req.headers["sec-fetch-site"] === "cross-site") throw new HttpError(403, "Requête refusée.");
+    return false;
+  }
   try {
     const originUrl = new URL(origin);
-    if (originUrl.host !== req.headers.host || !["http:", "https:"].includes(originUrl.protocol)) {
+    if (origin === allowedOrigin && originUrl.protocol === "https:" && originUrl.origin === origin) return true;
+    if (req.headers["sec-fetch-site"] === "cross-site" || originUrl.host !== req.headers.host || !["http:", "https:"].includes(originUrl.protocol)) {
       throw new HttpError(403, "Requête refusée.");
     }
+    return false;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(403, "Requête refusée.");
@@ -282,11 +291,25 @@ async function generateOutfits(body) {
 }
 
 async function handleApi(req, res, pathname) {
+  res.setHeader("Vary", "Origin");
+  const corsAllowed = checkRequestOrigin(req);
+  if (corsAllowed) {
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  }
+  if (req.method === "OPTIONS" && corsAllowed) {
+    const requestedMethod = req.headers["access-control-request-method"];
+    const requestedHeaders = (req.headers["access-control-request-headers"] || "").toLowerCase().split(",").map((v) => v.trim()).filter(Boolean);
+    if (requestedMethod !== "POST" || requestedHeaders.some((v) => v !== "content-type")) {
+      throw new HttpError(403, "Requête refusée.");
+    }
+    res.writeHead(204, { "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" });
+    return res.end();
+  }
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "POST, OPTIONS");
     return sendJson(res, 405, { error: "Méthode non autorisée." });
   }
-  checkRequestOrigin(req);
   applyRateLimit(req, res);
   const contentType = (req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
   if (contentType !== "application/json") throw new HttpError(415, "Envoie une requête JSON.");

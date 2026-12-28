@@ -1,5 +1,7 @@
 "use strict";
 
+// À renseigner avec l'origine HTTPS Render une fois le service créé ; vide en local.
+const API_BASE_URL = "";
 const STORAGE_KEY = "outfia_wardrobe";
 const MAX_WARDROBE_ITEMS = 30;
 const ALLOWED_CATEGORIES = new Set(["haut", "bas", "manteau", "chaussures"]);
@@ -258,7 +260,7 @@ async function compressImage(file) {
 }
 
 async function postJson(url, payload) {
-  const response = await fetch(url, {
+  const response = await fetch(`${API_BASE_URL}${url}`, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },

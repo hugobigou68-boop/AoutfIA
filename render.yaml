@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aoutfia
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: security/gemini-server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: FRONTEND_ORIGIN
+        value: https://hugobigou68-boop.github.io
+      - key: GEMINI_API_KEY
+        sync: false
