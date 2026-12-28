@@ -1,0 +1,9 @@
+{
+  "name": "OutfIA - Garde-robe Intelligente",
+  "short_name": "OutfIA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait"
+}

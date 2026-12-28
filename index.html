@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OutfIA - Garde-robe Intelligente</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">Outf<span>IA</span></span>
+    </div>
+    <button id="btn-settings" class="icon-btn" title="Paramètres IA">⚙️</button>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau Météo Géolocalisée -->
+    <section class="weather-card" id="weather-card">
+      <div class="weather-info">
+        <span id="weather-icon">📍</span>
+        <div>
+          <strong id="weather-temp">-- °C</strong>
+          <p id="weather-desc">Chargement de la météo locale...</p>
+        </div>
+      </div>
+      <button id="btn-refresh-weather" class="btn-small">Actualiser</button>
+    </section>
+
+    <!-- Onglet : Composer une tenue -->
+    <section id="tab-outfit" class="tab-content active">
+      <div class="card">
+        <h2>Ma tenue du jour</h2>
+        <label for="day-context">Quel est le contexte de ta journée ?</label>
+        <input
+          type="text"
+          id="day-context"
+          placeholder="Ex: Cours à la fac, entretien d'embauche, sport, soirée..."
+        />
+        <button id="btn-generate" class="btn-primary">✨ Générer mes tenues avec l'IA</button>
+      </div>
+
+      <div id="outfit-results" class="results-area"></div>
+    </section>
+
+    <!-- Onglet : Ma Garde-robe -->
+    <section id="tab-wardrobe" class="tab-content">
+      <div class="card">
+        <h2>Ajouter un vêtement</h2>
+        <p class="muted">Prends une photo, l'IA détecte le type, la couleur et la saison.</p>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
+        <button id="btn-add-photo" class="btn-primary">📷 Prendre / Importer une photo</button>
+        <div id="upload-status" class="status-msg"></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-cat="tous">Tous</button>
+        <button class="filter-btn" data-cat="haut">Hauts</button>
+        <button class="filter-btn" data-cat="bas">Bas</button>
+        <button class="filter-btn" data-cat="manteau">Manteaux</button>
+        <button class="filter-btn" data-cat="chaussures">Chaussures</button>
+      </div>
+
+      <div id="wardrobe-grid" class="wardrobe-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modale Paramètres (Clé API) -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Configuration IA</h3>
+      <p class="muted">
+        Entre ta clé API <strong>Google Gemini</strong> (gratuite sur Google AI Studio).
+        Elle est stockée uniquement sur ton téléphone.
+      </p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button id="btn-save-key" class="btn-primary">Enregistrer</button>
+        <button id="btn-close-modal" class="btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation basse (mobile-first) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="tab-outfit">✨ Tenues</button>
+    <button class="nav-btn" data-target="tab-wardrobe">👕 Garde-robe</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
