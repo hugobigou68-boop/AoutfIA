@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Confidentialité — AoutfIA — brouillon</title>
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <a class="brand" href="./">AoutfIA</a>
+    <nav aria-label="Pages d’information">
+      <a href="confidentialite.html" aria-current="page">Confidentialité</a>
+      <a href="cookies.html">Cookies et stockage</a>
+    </nav>
+  </header>
+
+  <main id="contenu" class="page">
+    <p class="draft-banner" role="status"><strong>Brouillon prépublication — ne pas publier en l’état.</strong> Les éléments entre crochets doivent être complétés et les traitements vérifiés avant toute mise à disposition du public.</p>
+    <p class="eyebrow">AoutfIA · Vie privée</p>
+    <h1>Comment AoutfIA utilise vos données</h1>
+    <p class="lead">Cette page décrit les traitements visibles dans le code local examiné. Elle ne décrit pas encore tous les paramètres du service publié et ne constitue pas une validation juridique.</p>
+    <p class="meta">Version de travail examinée le 28 décembre 2026. Responsable et coordonnées : <strong>[À COMPLÉTER avant publication]</strong>.</p>
+
+    <section>
+      <h2>Qui répond du traitement ?</h2>
+      <p><strong>[À COMPLÉTER : identité légale et coordonnées du responsable du traitement.]</strong> Ajoutez, s’il y a lieu, les coordonnées du délégué à la protection des données ou d’un point de contact dédié.</p>
+    </section>
+
+    <section>
+      <h2>Quelles informations sont utilisées ?</h2>
+      <ul>
+        <li><strong>Compte et connexion :</strong> l’adresse électronique et le mot de passe saisis lors de l’inscription ou de la connexion sont transmis à Supabase Auth. Le service utilise aussi un identifiant de compte et des informations de profil et d’état d’accès. Le client conserve localement la session et la renouvelle automatiquement ; l’application ne définit pas sa durée maximale.</li>
+        <li><strong>Garde-robe :</strong> les photos compressées et les caractéristiques des vêtements (nom, catégorie, couleur, style et saison) sont enregistrées dans le stockage local du navigateur, sous une clé par identifiant de compte. Ces données ne sont pas chiffrées par ce mécanisme. La séparation des clés ne protège pas contre une personne qui utilise le même profil de navigateur ou le même appareil.</li>
+        <li><strong>Analyse d’une photo :</strong> lorsque vous ajoutez un vêtement, l’image compressée est envoyée au serveur AoutfIA hébergé sur Render, puis transmise à Cloudflare Workers AI pour analyse. Le résultat est enregistré dans la garde-robe locale. La photo est donc aussi traitée par les services utilisés pour l’analyse, et pas seulement conservée sur l’appareil.</li>
+        <li><strong>Suggestions de tenues :</strong> lorsque vous demandez une suggestion, le contexte de journée saisi, les descriptions textuelles des vêtements et un résumé textuel de la météo sont envoyés au serveur AoutfIA, puis à Cloudflare Workers AI. Les photos ne sont pas jointes à cette demande et le code examiné n’y transmet pas les coordonnées de géolocalisation.</li>
+        <li><strong>Météo et position :</strong> la météo n’est pas chargée automatiquement dans le code examiné. Après votre clic sur l’action météo et si vous autorisez la géolocalisation, la latitude et la longitude sont envoyées directement à Open-Meteo pour obtenir la météo.</li>
+        <li><strong>Informations techniques :</strong> les requêtes aux fournisseurs et hébergeurs peuvent comporter des données techniques comme l’adresse IP et les informations de requête. Le détail des journaux réellement produits et de leur conservation doit encore être vérifié.</li>
+      </ul>
+      <p>L’ancienne garde-robe enregistrée sur l’appareil sans identifiant de compte reste séparée : la version examinée ne la lit, ne l’importe ni ne l’efface automatiquement. La commande d’effacement de la garde-robe du compte courant ne la supprime pas.</p>
+    </section>
+
+    <section>
+      <h2>Pourquoi ces données sont-elles utilisées ?</h2>
+      <p>Les fonctions visibles sont la création et la gestion du compte, le contrôle de l’accès, l’enregistrement local de la garde-robe, l’analyse des photos, la génération de suggestions, l’affichage de la météo à votre demande et le rappel de fermeture du bandeau d’information.</p>
+      <p><strong>[À COMPLÉTER : déterminer et expliquer une base légale pour chaque finalité, indiquer les données obligatoires ou facultatives et les conséquences d’un refus.]</strong> Ces choix ne sont pas établis par ce brouillon.</p>
+    </section>
+
+    <section>
+      <h2>Qui reçoit les données et où sont-elles traitées ?</h2>
+      <p>Les services identifiés dans le code local sont Supabase Auth, l’hébergement du serveur Render, Cloudflare Workers AI, Open-Meteo, GitHub Pages et le CDN jsDelivr, qui fournit la bibliothèque Supabase au navigateur. Les photos envoyées pour analyse et les textes des demandes de tenue sont transmis aux services d’IA indiqués ci-dessus.</p>
+      <p><strong>[À COMPLÉTER après vérification des paramètres et contrats réellement utilisés : rôles juridiques, sous-traitants ultérieurs, régions d’hébergement, accès, éventuels transferts hors de l’Espace économique européen et garanties applicables.]</strong> Les documents publics des fournisseurs ne prouvent pas à eux seuls la configuration ni les engagements du projet AoutfIA.</p>
+    </section>
+
+    <section>
+      <h2>Combien de temps les données sont-elles conservées ?</h2>
+      <p>Le cookie qui mémorise la fermeture du bandeau a une durée technique de 180 jours. La garde-robe locale n’a pas d’expiration définie par l’application. La durée de la session dépend du client Supabase et des événements de connexion ou d’expiration ; l’application ne configure pas de durée fixe.</p>
+      <p><strong>[À COMPLÉTER : fixer une durée ou des critères pour le compte, le profil, les journaux, les requêtes transmises aux fournisseurs, les sauvegardes et les données locales.]</strong> Aucune durée effective n’a été vérifiée pour ces catégories. Supprimer une donnée du navigateur ne permet pas de déduire combien de temps un fournisseur peut conserver ses propres données ou journaux.</p>
+    </section>
+
+    <section>
+      <h2>Quels choix et quels droits ?</h2>
+      <p>Le bandeau est informatif. Le bouton « Compris » mémorise seulement sa fermeture dans un cookie de première partie nommé <code>outfia_info_banner_closed</code>, pendant 180 jours ; il ne vaut pas consentement à des traceurs facultatifs. Le lien « Réouvrir les informations cookies » dans l’application et le lien <a href="./#preferences-cookies">Rouvrir le bandeau</a> permettent de l’afficher à nouveau.</p>
+      <p>Vous pouvez supprimer un vêtement, exporter la garde-robe du compte actuellement ouvert au format JSON ou effacer cette garde-robe locale sur l’appareil. Ces commandes ne suppriment ni les autres comptes, ni l’ancienne garde-robe sans identifiant, ni un compte distant, ni les données déjà transmises aux fournisseurs. Les réglages du navigateur peuvent effacer les données locales du site, avec des effets possibles sur la session, la garde-robe, le cache et le cookie.</p>
+      <p>Selon le traitement, sa base légale et les conditions applicables, vous pouvez demander l’accès à vos données, leur rectification, leur effacement ou la limitation du traitement, vous opposer à certains traitements, ou demander leur portabilité. Vous pouvez également introduire une réclamation auprès de la CNIL.</p>
+      <p><strong>[À COMPLÉTER : adresse de contact opérationnelle, procédure proportionnée de vérification de l’identité et modalités de réponse.]</strong> N’envoyez pas de mot de passe dans une demande de droits.</p>
+      <p>Le code local examiné ne propose pas de commande de suppression du compte distant. Il faut définir et rendre accessible une procédure pour traiter les demandes de suppression de compte et de données associées. La déconnexion n’efface pas la garde-robe locale.</p>
+    </section>
+
+    <section>
+      <h2>Âge et informations complémentaires</h2>
+      <p>Les comptes AoutfIA sont réservés aux personnes âgées d’au moins 15 ans. Avant de créer un compte ou de se connecter, le formulaire demande de cocher une déclaration sur l’honneur confirmant cet âge. Aucune date de naissance complète n’est demandée ni enregistrée par ce contrôle. Il s’agit d’une auto-déclaration, pas d’une vérification indépendante de l’âge ; les modalités applicables aux personnes mineures et le niveau de contrôle approprié restent à valider avant publication.</p>
+      <p>Les pages d’information ne remplacent pas les politiques des fournisseurs ni l’analyse de leurs paramètres pour AoutfIA.</p>
+      <ul>
+        <li><a href="https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence">CNIL — informer les personnes et assurer la transparence</a></li>
+        <li><a href="https://www.cnil.fr/fr/passer-laction/les-droits-des-personnes-sur-leurs-donnees">CNIL — droits des personnes sur leurs données</a></li>
+        <li><a href="https://supabase.com/privacy">Supabase — politique de confidentialité</a> · <a href="https://supabase.com/docs/guides/auth/sessions">documentation sur les sessions</a></li>
+        <li><a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Cloudflare — utilisation des données par Workers AI</a></li>
+        <li><a href="https://open-meteo.com/en/terms">Open-Meteo — conditions et informations de confidentialité</a></li>
+        <li><a href="https://render.com/privacy">Render — politique de confidentialité</a> · <a href="https://render.com/docs/logging">documentation sur les journaux</a></li>
+        <li><a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">GitHub — déclaration générale de confidentialité</a></li>
+        <li><a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr — politique de confidentialité</a></li>
+      </ul>
+    </section>
+
+    <p class="closing-note"><strong>Avant publication :</strong> compléter les éléments entre crochets, vérifier les traitements et durées sur le déploiement réel, faire réviser le contenu, puis rendre la notice accessible au moment où les données sont recueillies.</p>
+  </main>
+  <footer class="site-footer"><a href="./">Retour à AoutfIA</a><span><a href="cookies.html">Cookies et stockage</a> · <a href="./#preferences-cookies">Rouvrir le bandeau d’information</a></span></footer>
+</body>
+</html>

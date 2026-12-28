@@ -1,8 +1,7 @@
 "use strict";
 
-// GitHub Pages utilise l'API Render ; le serveur local conserve son origine.
-const API_BASE_URL = location.hostname === "hugobigou68-boop.github.io" ? "https://aoutfia.onrender.com" : "";
-const STORAGE_KEY = "outfia_wardrobe";
+const CURRENT_USER_ID = window.aoutfiaCurrentUserId;
+const wardrobeStorage = window.aoutfiaWardrobeStorage;
 const MAX_WARDROBE_ITEMS = 30;
 const ALLOWED_CATEGORIES = new Set(["haut", "bas", "manteau", "chaussures"]);
 const ALLOWED_STYLES = new Set(["décontracté", "chic", "sport"]);
@@ -23,7 +22,7 @@ function isSafeImageData(value) {
 
 function loadWardrobe() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const saved = wardrobeStorage.load(localStorage, CURRENT_USER_ID);
     if (!Array.isArray(saved)) return [];
     return saved
       .filter((item) => item && typeof item === "object" && !Array.isArray(item))
@@ -119,8 +118,8 @@ async function fetchWeather() {
   );
 }
 
+document.getElementById("weather-desc").textContent = "La météo n’est pas chargée. Choisis l’action ci-dessus pour la demander.";
 document.getElementById("btn-refresh-weather").addEventListener("click", fetchWeather);
-fetchWeather();
 
 // Garde-robe
 const wardrobeGrid = document.getElementById("wardrobe-grid");
@@ -128,12 +127,7 @@ const uploadStatus = document.getElementById("upload-status");
 const outfitResults = document.getElementById("outfit-results");
 
 function saveWardrobe() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
-    return true;
-  } catch {
-    return false;
-  }
+  return wardrobeStorage.save(localStorage, CURRENT_USER_ID, wardrobe);
 }
 
 function renderWardrobe() {
@@ -201,6 +195,33 @@ document.querySelectorAll(".filter-btn").forEach((button) => {
 
 renderWardrobe();
 
+document.getElementById("btn-clear-wardrobe").addEventListener("click", () => {
+  const confirmed = window.confirm("Effacer toute la garde-robe locale de ce compte sur cet appareil ? Cette action ne touche pas aux autres comptes, aux données distantes ni aux anciennes données locales non attribuées.");
+  if (!confirmed) return;
+  if (!wardrobeStorage.clear(localStorage, CURRENT_USER_ID)) {
+    uploadStatus.textContent = "Impossible d’effacer la garde-robe locale de ce compte sur cet appareil.";
+    return;
+  }
+  wardrobe = [];
+  renderWardrobe();
+  uploadStatus.textContent = "La garde-robe locale de ce compte a été effacée sur cet appareil.";
+});
+
+document.getElementById("btn-export-wardrobe").addEventListener("click", () => {
+  try {
+    const file = new Blob([wardrobeStorage.exportJson(wardrobe)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `aoutfia-garderobe-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    uploadStatus.textContent = "Export JSON de la garde-robe de ce compte téléchargé localement.";
+  } catch {
+    uploadStatus.textContent = "Impossible de créer le fichier d’export sur cet appareil.";
+  }
+});
+
 // Analyse des vêtements via le backend ; le jeton Cloudflare reste côté serveur.
 const photoInput = document.getElementById("photo-input");
 document.getElementById("btn-add-photo").addEventListener("click", () => photoInput.click());
@@ -260,15 +281,13 @@ async function compressImage(file) {
 }
 
 async function postJson(url, payload) {
-  const response = await fetch(`${API_BASE_URL}${url}`, {
+  const auth = await window.aoutfiaAuthReady;
+  if (!auth?.configured) throw new Error(auth?.message || "Le service de connexion n’est pas configuré.");
+  return auth.apiFetch(url, {
     method: "POST",
-    credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "La demande n’a pas abouti.");
-  return data;
 }
 
 photoInput.addEventListener("change", async (event) => {
@@ -277,6 +296,11 @@ photoInput.addEventListener("change", async (event) => {
   uploadStatus.textContent = "Préparation et analyse de la photo…";
   try {
     const image = await compressImage(file);
+    const confirmed = window.confirm("Avant l’envoi : cette photo compressée sera transmise au backend AoutfIA hébergé sur Render, puis à Cloudflare Workers AI pour analyse. Évite les visages et les documents sensibles. Continuer ?");
+    if (!confirmed) {
+      uploadStatus.textContent = "Envoi annulé. La photo n’a pas été transmise.";
+      return;
+    }
     const result = await postJson("/api/analyze-garment", {
       mimeType: "image/jpeg",
       image: image.split(",", 2)[1],

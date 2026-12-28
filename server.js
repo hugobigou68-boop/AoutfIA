@@ -4,6 +4,31 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { isIP } = require("node:net");
+const authApi = require("./supabase-auth.js");
+
+function loadLocalEnvFile() {
+  let contents;
+  try {
+    contents = fs.readFileSync(path.join(__dirname, ".env"), "utf8");
+  } catch {
+    return;
+  }
+  for (const line of contents.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const separator = trimmed.indexOf("=");
+    if (separator < 1) continue;
+    const key = trimmed.slice(0, separator).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || Object.hasOwn(process.env, key)) continue;
+    let value = trimmed.slice(separator + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    process.env[key] = value;
+  }
+}
+
+loadLocalEnvFile();
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -18,9 +43,22 @@ const ROOT = __dirname;
 const STATIC_FILES = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
+  ["/pwa-install.js", ["pwa-install.js", "text/javascript; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
+  ["/auth-client.js", ["auth-client.js", "text/javascript; charset=utf-8"]],
+  ["/auth.js", ["auth.js", "text/javascript; charset=utf-8"]],
+  ["/admin.html", ["admin.html", "text/html; charset=utf-8"]],
+  ["/admin.js", ["admin.js", "text/javascript; charset=utf-8"]],
+  ["/cookie-consent.js", ["cookie-consent.js", "text/javascript; charset=utf-8"]],
+  ["/confidentialite.html", ["confidentialite.html", "text/html; charset=utf-8"]],
+  ["/cookies.html", ["cookies.html", "text/html; charset=utf-8"]],
+  ["/legal.css", ["legal.css", "text/css; charset=utf-8"]],
+  ["/wardrobe-storage.js", ["wardrobe-storage.js", "text/javascript; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
   ["/manifest.json", ["manifest.json", "application/manifest+json; charset=utf-8"]],
+  ["/icons/icon-180.png", ["icons/icon-180.png", "image/png"]],
+  ["/icons/icon-192.png", ["icons/icon-192.png", "image/png"]],
+  ["/icons/icon-512.png", ["icons/icon-512.png", "image/png"]],
   ["/sw.js", ["sw.js", "text/javascript; charset=utf-8"]],
 ]);
 
@@ -47,7 +85,7 @@ function setSecurityHeaders(res) {
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self'; style-src 'self'"
+    "default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com https://*.supabase.co; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'"
   );
 }
 
@@ -333,12 +371,31 @@ async function handleApi(req, res, pathname) {
   if (req.method === "OPTIONS" && corsAllowed) {
     const requestedMethod = req.headers["access-control-request-method"];
     const requestedHeaders = (req.headers["access-control-request-headers"] || "").toLowerCase().split(",").map((v) => v.trim()).filter(Boolean);
-    if (requestedMethod !== "POST" || requestedHeaders.some((v) => v !== "content-type")) {
+    if (!["GET", "POST"].includes(requestedMethod) || requestedHeaders.some((v) => !["authorization", "content-type"].includes(v))) {
       throw new HttpError(403, "Requête refusée.");
     }
-    res.writeHead(204, { "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" });
+    res.writeHead(204, { "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600" });
     return res.end();
   }
+
+  if (authApi.isAuthRoute(pathname)) {
+    const isPublicConfig = pathname === "/api/auth/config" && req.method === "GET";
+    const isReadRoute = ["/api/auth/profile", "/api/admin/users"].includes(pathname) && req.method === "GET";
+    const isAdminUpdate = /^\/api\/admin\/users\/[^/]+\/status$/.test(pathname) && req.method === "POST";
+    if (!isPublicConfig && !isReadRoute && !isAdminUpdate) {
+      res.setHeader("Allow", pathname === "/api/auth/config" || pathname === "/api/auth/profile" || pathname === "/api/admin/users" ? "GET, OPTIONS" : "POST, OPTIONS");
+      return sendJson(res, 405, { error: "Méthode non autorisée." });
+    }
+    applyRateLimit(req, res);
+    let body = {};
+    if (isAdminUpdate) {
+      const contentType = (req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+      if (contentType !== "application/json") throw new HttpError(415, "Envoie une requête JSON.");
+      body = await readJson(req);
+    }
+    return sendJson(res, 200, await authApi.handleRoute(req, pathname, body));
+  }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST, OPTIONS");
     return sendJson(res, 405, { error: "Méthode non autorisée." });
@@ -347,6 +404,7 @@ async function handleApi(req, res, pathname) {
   const contentType = (req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
   if (contentType !== "application/json") throw new HttpError(415, "Envoie une requête JSON.");
   const body = await readJson(req);
+  await authApi.requireApproved(req);
 
   if (pathname === "/api/analyze-garment") {
     return sendJson(res, 200, await analyzeGarment(body));
@@ -373,7 +431,7 @@ function serveStatic(req, res, pathname) {
   }
   res.writeHead(200, {
     "Content-Type": entry[1],
-    "Cache-Control": pathname === "/sw.js" || pathname === "/" || pathname === "/index.html" ? "no-cache" : "public, max-age=3600",
+    "Cache-Control": pathname === "/sw.js" || pathname === "/" || pathname.endsWith(".html") ? "no-cache" : "public, max-age=3600",
     "Content-Length": contents.length,
   });
   res.end(req.method === "HEAD" ? undefined : contents);
@@ -392,9 +450,10 @@ const server = http.createServer(async (req, res) => {
     try {
       await handleApi(req, res, pathname);
     } catch (error) {
-      const status = error instanceof HttpError ? error.status : 502;
-      const message = error instanceof HttpError ? error.message : "Le service IA est momentanément indisponible.";
-      if (!(error instanceof HttpError)) console.error("API request failed:", error.name || "Error");
+      const isAuthError = error instanceof authApi.SupabaseAuthError;
+      const status = error instanceof HttpError || isAuthError ? error.status : 502;
+      const message = error instanceof HttpError || isAuthError ? error.message : "Le service IA est momentanément indisponible.";
+      if (!(error instanceof HttpError) && !isAuthError) console.error("API request failed:", error.name || "Error");
       if (!res.headersSent) sendJson(res, status, { error: message });
       else res.end();
     }
