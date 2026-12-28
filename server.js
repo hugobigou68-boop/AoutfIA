@@ -283,12 +283,28 @@ async function analyzeGarment(body) {
 async function generateOutfits(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Requête invalide.");
   const wardrobe = validateWardrobe(body.wardrobe);
+  const counts = new Map();
+  for (const item of wardrobe) {
+    const key = item.name.toLocaleLowerCase("fr");
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  // Réserver les noms existants évite aussi la collision avec un nom déjà parenthésé.
+  const usedNames = new Set(wardrobe.map((item) => item.name.toLocaleLowerCase("fr")));
+  const namedWardrobe = wardrobe.map((item) => {
+    if (counts.get(item.name.toLocaleLowerCase("fr")) === 1) return item;
+    const base = `${item.name} (${item.color})`;
+    let name = base;
+    let suffix = 2;
+    while (usedNames.has(name.toLocaleLowerCase("fr"))) name = `${base} #${suffix++}`;
+    usedNames.add(name.toLocaleLowerCase("fr"));
+    return { ...item, name };
+  });
   const context = typeof body.context === "string" ? body.context.trim().slice(0, 300) : "Journée classique";
-  const prompt = `Tu es un styliste personnel. Propose exactement 2 tenues adaptées à la météo et au contexte. Utilise uniquement les noms fournis. Réponds en JSON objet sous cette forme exacte : {"outfits":[{"title":"...","items":["nom exact"],"reason":"..."},{"title":"...","items":["nom exact"],"reason":"..."}]}.\nMétéo : ${cleanText(body.weather || "Météo inconnue", 200, "weather")}\nContexte : ${context || "Journée classique"}\nGarde-robe : ${JSON.stringify(wardrobe)}`;
+  const prompt = `Tu es un styliste personnel. Propose exactement 2 tenues adaptées à la météo et au contexte. Utilise uniquement les noms fournis et recopie-les exactement, y compris les couleurs et numéros éventuels. Réponds en JSON objet sous cette forme exacte : {"outfits":[{"title":"...","items":["nom exact"],"reason":"..."},{"title":"...","items":["nom exact"],"reason":"..."}]}.\nMétéo : ${cleanText(body.weather || "Météo inconnue", 200, "weather")}\nContexte : ${context || "Journée classique"}\nGarde-robe : ${JSON.stringify(namedWardrobe)}`;
   const result = (await callCloudflare(prompt))?.outfits;
   if (!Array.isArray(result) || result.length !== 2) throw new HttpError(502, "Réponse IA invalide.");
 
-  const allowedNames = new Map(wardrobe.map((item) => [item.name.toLocaleLowerCase("fr"), item.name]));
+  const allowedNames = new Map(namedWardrobe.map((item) => [item.name.toLocaleLowerCase("fr"), item.name]));
   return result.map((outfit) => {
     if (!outfit || typeof outfit !== "object" || Array.isArray(outfit) || !Array.isArray(outfit.items)) {
       throw new HttpError(502, "Réponse IA invalide.");
