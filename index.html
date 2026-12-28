@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; object-src 'none'; script-src 'self'; style-src 'self'" />
   <title>OutfIA - Garde-robe Intelligente</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111827" />
@@ -47,7 +48,7 @@
     <section id="tab-wardrobe" class="tab-content">
       <div class="card">
         <h2>Ajouter un vêtement</h2>
-        <p class="muted">L’analyse utilise la clé Gemini configurée côté serveur ; elle n’est pas demandée aux visiteurs. La photo est envoyée à Google Gemini pour analyse.</p>
+        <p class="muted">La photo est envoyée à Cloudflare Workers AI pour analyse. Aucun jeton n’est demandé aux visiteurs.</p>
         <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
         <button id="btn-add-photo" class="btn-primary" type="button">📷 Prendre / Importer une photo</button>
         <div id="upload-status" class="status-msg" aria-live="polite"></div>

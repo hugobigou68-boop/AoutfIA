@@ -11,7 +11,7 @@ Il faut Node.js 20 ou plus récent. Le backend utilise deux variables d’enviro
 
 Crée un jeton avec les permissions Workers AI indiquées dans le [guide REST officiel](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Ajoute l’identifiant et le jeton uniquement dans l’environnement du serveur, puis lance `npm start`. Ne colle jamais le jeton dans les fichiers du dépôt, le code du navigateur, une URL ou un commit.
 
-Le serveur appelle le point [Chat Completions compatible OpenAI](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) de Cloudflare (`ai/v1/chat/completions`) avec l’en-tête `Authorization: Bearer` et le modèle `@cf/google/gemma-4-26b-a4b-it`. Pour l’analyse d’un vêtement, l’image est transmise comme bloc `image_url` avec un Data URI base64 dans le contenu du message utilisateur. Pour les suggestions de tenues, il n’envoie que les informations textuelles de la garde-robe, de la météo et du contexte.
+Le serveur appelle le point [Chat Completions compatible OpenAI](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) de Cloudflare (`ai/v1/chat/completions`) avec l’en-tête `Authorization: Bearer` et le modèle `@cf/google/gemma-4-26b-a4b-it`. La réponse est demandée au format JSON objet et le raisonnement est désactivé pour réserver le budget à la réponse finale. Pour l’analyse d’un vêtement, l’image est transmise comme bloc `image_url` avec un Data URI base64 dans le contenu du message utilisateur. Pour les suggestions de tenues, il n’envoie que les informations textuelles de la garde-robe, de la météo et du contexte.
 
 ## Quota et données
 
@@ -29,7 +29,7 @@ La fiche officielle du modèle [Gemma 4 26B A4B](https://developers.cloudflare.c
 
 ## Déploiement Render
 
-Le fichier `render.yaml` décrit un service Web Node gratuit dans la région de Francfort, lié à la branche `security/gemini-server`. Le front reste sur GitHub Pages; `FRONTEND_ORIGIN` autorise uniquement `https://hugobigou68-boop.github.io` pour les appels navigateur CORS. Lors du déploiement initial du Blueprint, Render demandera `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_AUTH_TOKEN`; ajoute-les uniquement dans le tableau de bord Render. Le titulaire adulte du compte Cloudflare devra créer/autoriser le jeton. Après création du service, renseigne son origine HTTPS publique dans la constante `API_BASE_URL` de `app.js`, puis vérifie les deux routes avant de mettre à jour le site. Une valeur vide signifie que l’API est sur la même origine, utile en local, mais ne fonctionne pas depuis GitHub Pages.
+Le fichier `render.yaml` décrit un service Web Node gratuit dans la région de Francfort, lié à la branche `security/gemini-server`. Le front reste sur GitHub Pages; `FRONTEND_ORIGIN` autorise uniquement `https://hugobigou68-boop.github.io` pour les appels navigateur CORS. Les variables `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_AUTH_TOKEN` doivent être configurées uniquement dans l’environnement du service Render. Le frontend utilise `https://aoutfia.onrender.com` depuis GitHub Pages et une API sur la même origine en local. Vérifie les deux routes après tout déploiement.
 
 Le service Render Free s’endort après 15 minutes sans requête et peut mettre environ une minute à redémarrer. Render recommande ce plan pour les projets personnels et tests, pas pour la production.
 
@@ -37,4 +37,4 @@ Sur Render, le serveur utilise `True-Client-IP` ou `CF-Connecting-IP` pour sépa
 
 ## Avant de publier
 
-La limitation de débit est en mémoire et disparaît au redémarrage. Le CORS ne bloque pas les clients non navigateur : le service est public et peut consommer le quota Workers AI; configure des limites d’usage et surveille le quota Cloudflare. Pour plusieurs instances, ajoute une limitation côté hébergeur ou un stockage partagé. Vérifie aussi le traitement des en-têtes IP et l’absence d’accès direct contournant le proxy avant publication.
+La limitation de débit est en mémoire et disparaît au redémarrage. Le CORS ne bloque pas les clients non navigateur : le service est public et peut consommer le quota Workers AI; surveille le quota Cloudflare. Pour plusieurs instances, ajoute une limitation côté hébergeur ou un stockage partagé. La fiabilité des en-têtes IP doit être vérifiée pour l’hébergement utilisé.

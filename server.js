@@ -47,7 +47,7 @@ function setSecurityHeaders(res) {
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self'"
+    "default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self'; style-src 'self'"
   );
 }
 
@@ -197,7 +197,9 @@ async function callCloudflare(prompt, image) {
       { role: "user", content: userContent },
     ],
     temperature: 0.4,
-    max_tokens: 1024,
+    max_completion_tokens: 1024,
+    chat_template_kwargs: { enable_thinking: false },
+    response_format: { type: "json_object" },
   };
 
   let response;
@@ -282,8 +284,8 @@ async function generateOutfits(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Requête invalide.");
   const wardrobe = validateWardrobe(body.wardrobe);
   const context = typeof body.context === "string" ? body.context.trim().slice(0, 300) : "Journée classique";
-  const prompt = `Tu es un styliste personnel. Propose exactement 2 tenues adaptées à cette météo et à ce contexte. N'utilise que les noms de vêtements fournis; un vêtement par élément. Réponds sous forme JSON, un tableau contenant exactement deux objets avec les champs title, items (tableau de noms de vêtements) et reason (explication courte).\nMétéo : ${cleanText(body.weather || "Météo inconnue", 200, "weather")}\nContexte : ${context || "Journée classique"}\nGarde-robe : ${JSON.stringify(wardrobe)}`;
-  const result = await callCloudflare(prompt);
+  const prompt = `Tu es un styliste personnel. Propose exactement 2 tenues adaptées à la météo et au contexte. Utilise uniquement les noms fournis. Réponds en JSON objet sous cette forme exacte : {"outfits":[{"title":"...","items":["nom exact"],"reason":"..."},{"title":"...","items":["nom exact"],"reason":"..."}]}.\nMétéo : ${cleanText(body.weather || "Météo inconnue", 200, "weather")}\nContexte : ${context || "Journée classique"}\nGarde-robe : ${JSON.stringify(wardrobe)}`;
+  const result = (await callCloudflare(prompt))?.outfits;
   if (!Array.isArray(result) || result.length !== 2) throw new HttpError(502, "Réponse IA invalide.");
 
   const allowedNames = new Map(wardrobe.map((item) => [item.name.toLocaleLowerCase("fr"), item.name]));
@@ -296,6 +298,7 @@ async function generateOutfits(body) {
       .map((item) => allowedNames.get(item.trim().toLocaleLowerCase("fr")))
       .filter(Boolean)
       .slice(0, 8);
+    if (items.length === 0) throw new HttpError(502, "Réponse IA invalide.");
     return {
       title: cleanText(outfit.title, 80, "title"),
       items,

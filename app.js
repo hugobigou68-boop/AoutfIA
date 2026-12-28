@@ -1,7 +1,7 @@
 "use strict";
 
-// À renseigner avec l'origine HTTPS Render une fois le service créé ; vide en local.
-const API_BASE_URL = "";
+// GitHub Pages utilise l'API Render ; le serveur local conserve son origine.
+const API_BASE_URL = location.hostname === "hugobigou68-boop.github.io" ? "https://aoutfia.onrender.com" : "";
 const STORAGE_KEY = "outfia_wardrobe";
 const MAX_WARDROBE_ITEMS = 30;
 const ALLOWED_CATEGORIES = new Set(["haut", "bas", "manteau", "chaussures"]);
@@ -201,7 +201,7 @@ document.querySelectorAll(".filter-btn").forEach((button) => {
 
 renderWardrobe();
 
-// Analyse des vêtements via le backend ; la clé Gemini ne quitte jamais le serveur.
+// Analyse des vêtements via le backend ; le jeton Cloudflare reste côté serveur.
 const photoInput = document.getElementById("photo-input");
 document.getElementById("btn-add-photo").addEventListener("click", () => photoInput.click());
 

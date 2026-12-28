@@ -2,7 +2,7 @@
   "name": "outfia",
   "version": "1.0.0",
   "private": true,
-  "description": "OutfIA — garde-robe intelligente avec clé Gemini côté serveur",
+  "description": "OutfIA — garde-robe intelligente avec Cloudflare Workers AI côté serveur",
   "scripts": {
     "start": "node server.js"
   },
