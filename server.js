@@ -468,4 +468,9 @@ server.listen(PORT, HOST, () => {
   if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_AUTH_TOKEN) {
     console.warn("CLOUDFLARE_ACCOUNT_ID et/ou CLOUDFLARE_AUTH_TOKEN ne sont pas définis : les routes IA répondront avec un message de configuration.");
   }
+  if (process.env.SUPABASE_CONFIG_DIAGNOSTICS === "1") {
+    void authApi.runConfigurationDiagnostics()
+      .then((result) => console.info("Supabase configuration diagnostic:", JSON.stringify(result)))
+      .catch(() => console.info("Supabase configuration diagnostic:", JSON.stringify({ completed: false })));
+  }
 });

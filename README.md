@@ -33,6 +33,10 @@ Le fichier `render.yaml` décrit un service Web Node gratuit dans la région de 
 
 Le service Render Free s’endort après 15 minutes sans requête et peut mettre environ une minute à redémarrer. Render recommande ce plan pour les projets personnels et tests, pas pour la production.
 
+### Diagnostic Supabase temporaire
+
+Le diagnostic est désactivé par défaut. Pour une vérification ponctuelle, `SUPABASE_CONFIG_DIAGNOSTICS=1` le lance au démarrage du serveur. Il ne crée aucune route publique : il vérifie la présence des variables et, seulement si l’URL HTTPS correspond au projet AoutfIA attendu, envoie deux requêtes `GET /auth/v1/settings` sans lire de comptes ni de lignes de table. Les logs ne contiennent que des booléens (présence, résultat des sondes et configuration suffisante). Aucune valeur d’URL, d’e-mail ou de clé, aucun corps de réponse ni détail d’erreur n’est journalisé. Après un futur diagnostic, désactive le drapeau pour éviter les sondes aux redémarrages suivants.
+
 Sur Render, le serveur utilise `True-Client-IP` ou `CF-Connecting-IP` pour séparer les limites par adresse. N’y configure pas `TRUST_PROXY=1` : `X-Forwarded-For` peut contenir une valeur fournie par l’appelant. Pour un autre hébergeur, n’active `TRUST_PROXY=1` que si son proxy de confiance nettoie cet en-tête.
 
 ## Avant de publier

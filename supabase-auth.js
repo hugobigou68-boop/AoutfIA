@@ -9,17 +9,91 @@ class SupabaseAuthError extends Error {
   }
 }
 
-function settings() {
-  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-  const publishableKey = (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "").trim();
-  const secretKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  const adminEmail = (process.env.SUPABASE_ADMIN_EMAIL || "").trim().toLocaleLowerCase("fr");
+function settings(env = process.env) {
+  const url = (env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const publishableKey = (env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || "").trim();
+  const secretKey = (env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const adminEmail = (env.SUPABASE_ADMIN_EMAIL || "").trim().toLocaleLowerCase("fr");
   let validUrl = false;
   try {
     const parsed = new URL(url);
     validUrl = parsed.protocol === "https:" || ["localhost", "127.0.0.1"].includes(parsed.hostname);
   } catch {}
   return { url, publishableKey, secretKey, adminEmail, configured: validUrl && !!publishableKey && !!secretKey && !!adminEmail };
+}
+
+const EXPECTED_SUPABASE_PROJECT_REF = "xyovvcwkkupnedgonimk";
+
+function isExpectedProjectUrl(url, projectRef) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:"
+      && parsed.hostname === `${projectRef}.supabase.co`
+      && !parsed.port
+      && !parsed.username
+      && !parsed.password
+      && parsed.pathname === "/"
+      && !parsed.search
+      && !parsed.hash;
+  } catch {
+    return false;
+  }
+}
+
+async function probeProjectKey(config, key, { useBearer, fetchImpl, timeoutMs }) {
+  if (!key || typeof fetchImpl !== "function") return { completed: false, accepted: false };
+  try {
+    const headers = { apikey: key, Accept: "application/json" };
+    if (useBearer && key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+    const response = await fetchImpl(new URL("/auth/v1/settings", config.url), {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const accepted = response.ok === true;
+    try { await response.body?.cancel?.(); } catch {}
+    return { completed: true, accepted };
+  } catch {
+    return { completed: false, accepted: false };
+  }
+}
+
+async function runConfigurationDiagnostics({
+  env = process.env,
+  fetchImpl = globalThis.fetch,
+  expectedProjectRef = EXPECTED_SUPABASE_PROJECT_REF,
+  timeoutMs = 5000,
+} = {}) {
+  const config = settings(env);
+  let urlHttps = false;
+  try { urlHttps = new URL(config.url).protocol === "https:"; } catch {}
+  const urlMatchesProject = isExpectedProjectUrl(config.url, expectedProjectRef);
+  const result = {
+    urlPresent: !!config.url,
+    urlHttps,
+    urlMatchesAoutfIA: urlMatchesProject,
+    publishableKeyPresent: !!config.publishableKey,
+    publishableKeyProbeCompleted: false,
+    publishableKeyAcceptedByProject: false,
+    secretKeyPresent: !!config.secretKey,
+    secretKeyProbeCompleted: false,
+    secretKeyAcceptedByProject: false,
+    adminEmailPresent: !!config.adminEmail,
+    configuredByExistingRule: config.configured,
+  };
+
+  if (!urlMatchesProject || typeof fetchImpl !== "function") return result;
+  const [publishable, secret] = await Promise.all([
+    probeProjectKey(config, config.publishableKey, { useBearer: false, fetchImpl, timeoutMs }),
+    probeProjectKey(config, config.secretKey, { useBearer: true, fetchImpl, timeoutMs }),
+  ]);
+  result.publishableKeyProbeCompleted = publishable.completed;
+  result.publishableKeyAcceptedByProject = publishable.accepted;
+  result.secretKeyProbeCompleted = secret.completed;
+  result.secretKeyAcceptedByProject = secret.accepted;
+  return result;
 }
 
 function publicConfig() {
@@ -187,4 +261,4 @@ async function handleRoute(req, pathname, body = {}) {
   throw new SupabaseAuthError(404, "Route introuvable.");
 }
 
-module.exports = { SupabaseAuthError, handleRoute, isAuthRoute, requireApproved };
+module.exports = { SupabaseAuthError, handleRoute, isAuthRoute, requireApproved, runConfigurationDiagnostics };
