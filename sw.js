@@ -1,8 +1,9 @@
-const CACHE_NAME = "outfia-v8-age-15";
+const CACHE_NAME = "outfia-v9-styles";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./style.css?v=9",
   "./app.js",
   "./pwa-install.js",
   "./wardrobe-storage.js",
@@ -39,6 +40,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (event.request.method !== "GET" || requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.open(CACHE_NAME).then((cache) => cache.match(event.request, { ignoreSearch: true })))
+    );
+    return;
+  }
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => cache.match(event.request)).then((cached) => {
       if (cached) return cached;

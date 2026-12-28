@@ -458,7 +458,7 @@ test("mock Supabase email signup, session, pending approval, admin controls, ban
   assert.match(appJs, /wardrobeStorage\.clear\(localStorage, CURRENT_USER_ID\)/);
   assert.doesNotMatch(appJs, /localStorage\.(?:getItem|removeItem)\(["']outfia_wardrobe["']\)/);
   const serviceWorker = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.match(serviceWorker, /outfia-v8-age-15/);
+  assert.match(serviceWorker, /outfia-v9-styles/);
   assert.match(serviceWorker, /confidentialite\.html/);
   assert.match(serviceWorker, /icon-512\.png/);
   const manifestResponse = await fetch(`${backendBaseUrl}/manifest.json`);
