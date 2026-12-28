@@ -1,35 +1,40 @@
 # AoutfIA
 
-Application web mobile de garde-robe et de suggestions de tenues. Les analyses Gemini passent par `server.js` : la clé n’est plus demandée ni conservée dans le navigateur.
+Application web mobile de garde-robe et de suggestions de tenues. Le backend Node envoie les demandes à Cloudflare Workers AI avec le modèle Gemma 4 26B A4B. Le jeton Cloudflare reste côté serveur; aucun secret n’est demandé ni conservé dans le navigateur.
 
 ## Démarrer le serveur
 
-Il faut Node.js 20 ou plus récent et une clé Gemini configurée dans l’environnement du serveur sous le nom `GEMINI_API_KEY`.
+Il faut Node.js 20 ou plus récent. Le backend utilise deux variables d’environnement :
 
-Dans un hébergeur, ajoute `GEMINI_API_KEY` dans son espace de variables d’environnement/secrets, puis démarre l’application avec `npm start`. Ne colle jamais la valeur dans les fichiers du dépôt, dans le code du navigateur, dans une URL ou dans un commit. Le serveur transmet la clé à Google dans l’en-tête `x-goog-api-key`.
+- `CLOUDFLARE_ACCOUNT_ID` : identifiant du compte Cloudflare;
+- `CLOUDFLARE_AUTH_TOKEN` : jeton Cloudflare autorisé pour Workers AI.
 
-GitHub Pages héberge les fichiers statiques mais ne peut pas exécuter ce backend. Le navigateur doit appeler le serveur Node pour que la clé reste côté serveur.
+Crée un jeton avec les permissions Workers AI indiquées dans le [guide REST officiel](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Ajoute l’identifiant et le jeton uniquement dans l’environnement du serveur, puis lance `npm start`. Ne colle jamais le jeton dans les fichiers du dépôt, le code du navigateur, une URL ou un commit.
 
-Pour un usage local, définis `GEMINI_API_KEY` dans l’environnement de ton terminal ou de ton éditeur avant de lancer `npm start`; ne crée pas un fichier contenant la vraie clé dans le dépôt.
+Le serveur appelle le point REST Cloudflare `ai/run/@cf/google/gemma-4-26b-a4b-it` avec l’en-tête `Authorization: Bearer`. Pour l’analyse d’un vêtement, il transmet l’image encodée en Data URI à côté du prompt. Pour les suggestions de tenues, il n’envoie que les informations textuelles de la garde-robe, de la météo et du contexte.
+
+## Quota et données
+
+Workers AI inclut une allocation gratuite de **10 000 Neurons par jour**, réinitialisée à 00:00 UTC. Le nombre de requêtes possibles dépend de la taille des images, des prompts et des réponses. Une fois l’allocation atteinte sur le plan Workers Free, les requêtes IA échouent jusqu’au prochain rétablissement du quota; il n’y a pas de dépassement facturé automatiquement sur ce plan. L’utilisation au-delà du quota nécessite le plan Workers Paid et est facturée selon le [barème officiel](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+
+La fiche officielle du modèle [Gemma 4 26B A4B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) indique la prise en charge de la vision, une fenêtre de contexte de 256 000 tokens et le zéro data retention. Les photos transmises pour analyse sont envoyées à Cloudflare; les vêtements ajoutés à la garde-robe restent enregistrés dans le stockage local du navigateur.
 
 ## Protections incluses
 
-- Aucun champ de clé Gemini dans l’interface et suppression au démarrage de l’ancienne clé éventuellement enregistrée dans `localStorage`.
-- Requêtes Gemini uniquement depuis le serveur; limites de taille et validation des entrées; formats d’image limités à JPEG, PNG et WebP.
-- Limite de 15 appels IA par minute et par adresse IP, vérification d’origine navigateur, délai maximal pour Gemini et erreurs publiques génériques.
+- Aucun champ de jeton Cloudflare dans l’interface; les appels au fournisseur partent uniquement du backend.
+- Limites de taille et validation des entrées; formats d’image limités à JPEG, PNG et WebP.
+- Limite de 15 appels IA par minute et par adresse IP, vérification d’origine navigateur, délai maximal et erreurs publiques génériques.
 - En-têtes HTTP de sécurité, dont une Content Security Policy; les textes de l’IA sont affichés comme du texte et non interprétés comme du HTML.
-- Les photos sont redimensionnées et compressées dans le navigateur avant envoi. Elles sont envoyées à Google Gemini pour analyse; les vêtements restent enregistrés dans le stockage local du navigateur.
+- Les photos sont redimensionnées et compressées dans le navigateur avant envoi.
 
 ## Déploiement Render
 
-Le fichier `render.yaml` décrit un service Web Node gratuit dans la région de Francfort, lié à la branche `security/gemini-server`. Le front reste sur GitHub Pages; `FRONTEND_ORIGIN` autorise uniquement `https://hugobigou68-boop.github.io` pour les appels navigateur CORS. Au premier déploiement Blueprint, Render demande `GEMINI_API_KEY`; sa valeur doit être saisie uniquement dans le tableau de bord, jamais dans GitHub. Après création du service, renseigne son origine HTTPS publique dans la constante `API_BASE_URL` de `app.js`, puis vérifie les deux routes avant de mettre à jour le site. Une valeur vide signifie que l’API est sur la même origine, utile en local, mais ne fonctionne pas depuis GitHub Pages.
+Le fichier `render.yaml` décrit un service Web Node gratuit dans la région de Francfort, lié à la branche `security/gemini-server`. Le front reste sur GitHub Pages; `FRONTEND_ORIGIN` autorise uniquement `https://hugobigou68-boop.github.io` pour les appels navigateur CORS. Lors du déploiement initial du Blueprint, Render demandera `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_AUTH_TOKEN`; ajoute-les uniquement dans le tableau de bord Render. Le titulaire adulte du compte Cloudflare devra créer/autoriser le jeton. Après création du service, renseigne son origine HTTPS publique dans la constante `API_BASE_URL` de `app.js`, puis vérifie les deux routes avant de mettre à jour le site. Une valeur vide signifie que l’API est sur la même origine, utile en local, mais ne fonctionne pas depuis GitHub Pages.
 
-Le service Free s’endort après 15 minutes sans requête et peut mettre environ une minute à redémarrer. Render recommande ce plan pour les projets personnels et tests, pas pour la production.
+Le service Render Free s’endort après 15 minutes sans requête et peut mettre environ une minute à redémarrer. Render recommande ce plan pour les projets personnels et tests, pas pour la production.
 
 Sur Render, le serveur utilise `True-Client-IP` ou `CF-Connecting-IP` pour séparer les limites par adresse. N’y configure pas `TRUST_PROXY=1` : `X-Forwarded-For` peut contenir une valeur fournie par l’appelant. Pour un autre hébergeur, n’active `TRUST_PROXY=1` que si son proxy de confiance nettoie cet en-tête.
 
 ## Avant de publier
 
-La limitation de débit est en mémoire et disparaît au redémarrage. Le CORS ne bloque pas les clients non navigateur : le service est public et peut consommer le quota Gemini; configure des limites et alertes de consommation chez Google. Pour plusieurs instances, ajoute une limitation côté hébergeur ou un stockage partagé. Vérifie aussi le traitement des en-têtes IP et l’absence d’accès direct contournant le proxy avant publication.
-
-Dans Google AI Studio / Google Cloud, restreins la clé à l’API Gemini si cette option est disponible et active des alertes de consommation. Si la clé a déjà été saisie dans une version publique de l’application, remplace-la dans la console Google avant de configurer le secret du serveur.
+La limitation de débit est en mémoire et disparaît au redémarrage. Le CORS ne bloque pas les clients non navigateur : le service est public et peut consommer le quota Workers AI; configure des limites d’usage et surveille le quota Cloudflare. Pour plusieurs instances, ajoute une limitation côté hébergeur ou un stockage partagé. Vérifie aussi le traitement des en-têtes IP et l’absence d’accès direct contournant le proxy avant publication.

@@ -11,7 +11,8 @@ const MAX_BODY_BYTES = 6 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const RATE_LIMIT = 15;
 const RATE_WINDOW_MS = 60 * 1000;
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const CLOUDFLARE_MODEL_ID = "@cf/google/gemma-4-26b-a4b-it";
+const CLOUDFLARE_API_BASE = "https://api.cloudflare.com/client/v4/accounts";
 const ROOT = __dirname;
 
 const STATIC_FILES = new Map([
@@ -173,30 +174,35 @@ function validateImage(body) {
 }
 
 function parseModelJson(text) {
-  if (typeof text !== "string") throw new Error("Réponse Gemini vide");
+  if (typeof text !== "string") throw new Error("Réponse IA vide");
   const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
   return JSON.parse(cleaned);
 }
 
-async function callGemini(prompt, image) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new HttpError(503, "Le service IA n’est pas encore configuré côté serveur.");
+async function callCloudflare(prompt, image) {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const authToken = process.env.CLOUDFLARE_AUTH_TOKEN;
+  if (!accountId || !authToken) throw new HttpError(503, "Le service IA n’est pas encore configuré côté serveur.");
 
-  const parts = [{ text: prompt }];
-  if (image) parts.push({ inline_data: { mime_type: image.mimeType, data: image.base64 } });
+  const input = {
+    messages: [
+      { role: "system", content: "Tu es un assistant de mode. Réponds en français et respecte exactement le format demandé." },
+      { role: "user", content: prompt },
+    ],
+    temperature: 0.4,
+    max_tokens: 1024,
+  };
+  if (image) input.image = `data:${image.mimeType};base64,${image.base64}`;
 
   let response;
   try {
-    response = await fetch(GEMINI_URL, {
+    response = await fetch(`${CLOUDFLARE_API_BASE}/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_MODEL_ID}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
+        Authorization: `Bearer ${authToken}`,
       },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
-      }),
+      body: JSON.stringify(input),
       signal: AbortSignal.timeout(45000),
     });
   } catch (error) {
@@ -217,7 +223,9 @@ async function callGemini(prompt, image) {
   } catch {
     throw new HttpError(502, "Réponse invalide du service IA.");
   }
-  const text = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("");
+  const result = data?.result;
+  const choiceText = result?.choices?.[0]?.message?.content;
+  const text = typeof choiceText === "string" ? choiceText : typeof result?.response === "string" ? result.response : typeof result === "string" ? result : "";
   try {
     return parseModelJson(text);
   } catch {
@@ -261,7 +269,7 @@ function validateWardrobe(value) {
 async function analyzeGarment(body) {
   const image = validateImage(body);
   const prompt = `Analyse le vêtement montré sur la photo. Réponds en JSON avec ces champs : name (nom court), category (une valeur parmi haut, bas, manteau, chaussures), color (couleur principale), style (une valeur parmi décontracté, chic, sport), season (une valeur parmi été, hiver, mi-saison, toutes).`;
-  return validateGarment(await callGemini(prompt, image));
+  return validateGarment(await callCloudflare(prompt, image));
 }
 
 async function generateOutfits(body) {
@@ -269,7 +277,7 @@ async function generateOutfits(body) {
   const wardrobe = validateWardrobe(body.wardrobe);
   const context = typeof body.context === "string" ? body.context.trim().slice(0, 300) : "Journée classique";
   const prompt = `Tu es un styliste personnel. Propose exactement 2 tenues adaptées à cette météo et à ce contexte. N'utilise que les noms de vêtements fournis; un vêtement par élément. Réponds sous forme JSON, un tableau contenant exactement deux objets avec les champs title, items (tableau de noms de vêtements) et reason (explication courte).\nMétéo : ${cleanText(body.weather || "Météo inconnue", 200, "weather")}\nContexte : ${context || "Journée classique"}\nGarde-robe : ${JSON.stringify(wardrobe)}`;
-  const result = await callGemini(prompt);
+  const result = await callCloudflare(prompt);
   if (!Array.isArray(result) || result.length !== 2) throw new HttpError(502, "Réponse IA invalide.");
 
   const allowedNames = new Map(wardrobe.map((item) => [item.name.toLocaleLowerCase("fr"), item.name]));
@@ -373,5 +381,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`AoutfIA écoute sur http://${HOST}:${PORT}`);
-  if (!process.env.GEMINI_API_KEY) console.warn("GEMINI_API_KEY n’est pas définie : les routes IA répondront avec un message de configuration.");
+  if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_AUTH_TOKEN) {
+    console.warn("CLOUDFLARE_ACCOUNT_ID et/ou CLOUDFLARE_AUTH_TOKEN ne sont pas définis : les routes IA répondront avec un message de configuration.");
+  }
 });
