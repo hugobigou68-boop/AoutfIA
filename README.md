@@ -11,7 +11,7 @@ Il faut Node.js 20 ou plus récent. Le backend utilise deux variables d’enviro
 
 Crée un jeton avec les permissions Workers AI indiquées dans le [guide REST officiel](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Ajoute l’identifiant et le jeton uniquement dans l’environnement du serveur, puis lance `npm start`. Ne colle jamais le jeton dans les fichiers du dépôt, le code du navigateur, une URL ou un commit.
 
-Le serveur appelle le point REST Cloudflare `ai/run/@cf/google/gemma-4-26b-a4b-it` avec l’en-tête `Authorization: Bearer`. Pour l’analyse d’un vêtement, il transmet l’image encodée en Data URI à côté du prompt. Pour les suggestions de tenues, il n’envoie que les informations textuelles de la garde-robe, de la météo et du contexte.
+Le serveur appelle le point [Chat Completions compatible OpenAI](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) de Cloudflare (`ai/v1/chat/completions`) avec l’en-tête `Authorization: Bearer` et le modèle `@cf/google/gemma-4-26b-a4b-it`. Pour l’analyse d’un vêtement, l’image est transmise comme bloc `image_url` avec un Data URI base64 dans le contenu du message utilisateur. Pour les suggestions de tenues, il n’envoie que les informations textuelles de la garde-robe, de la météo et du contexte.
 
 ## Quota et données
 

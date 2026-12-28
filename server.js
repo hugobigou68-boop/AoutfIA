@@ -184,19 +184,25 @@ async function callCloudflare(prompt, image) {
   const authToken = process.env.CLOUDFLARE_AUTH_TOKEN;
   if (!accountId || !authToken) throw new HttpError(503, "Le service IA n’est pas encore configuré côté serveur.");
 
+  const userContent = image
+    ? [
+        { type: "text", text: prompt },
+        { type: "image_url", image_url: { url: `data:${image.mimeType};base64,${image.base64}` } },
+      ]
+    : prompt;
   const input = {
+    model: CLOUDFLARE_MODEL_ID,
     messages: [
       { role: "system", content: "Tu es un assistant de mode. Réponds en français et respecte exactement le format demandé." },
-      { role: "user", content: prompt },
+      { role: "user", content: userContent },
     ],
     temperature: 0.4,
     max_tokens: 1024,
   };
-  if (image) input.image = `data:${image.mimeType};base64,${image.base64}`;
 
   let response;
   try {
-    response = await fetch(`${CLOUDFLARE_API_BASE}/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_MODEL_ID}`, {
+    response = await fetch(`${CLOUDFLARE_API_BASE}/${encodeURIComponent(accountId)}/ai/v1/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -224,7 +230,7 @@ async function callCloudflare(prompt, image) {
     throw new HttpError(502, "Réponse invalide du service IA.");
   }
   const result = data?.result;
-  const choiceText = result?.choices?.[0]?.message?.content;
+  const choiceText = data?.choices?.[0]?.message?.content ?? result?.choices?.[0]?.message?.content;
   const text = typeof choiceText === "string" ? choiceText : typeof result?.response === "string" ? result.response : typeof result === "string" ? result : "";
   try {
     return parseModelJson(text);
