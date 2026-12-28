@@ -185,6 +185,11 @@ input[type="password"] {
   gap: 12px;
 }
 
+.empty-message {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
 .item-card {
   background: #fff;
   border: 1px solid var(--border);
@@ -234,6 +239,10 @@ input[type="password"] {
   padding: 16px;
   margin-bottom: 12px;
   border: 1px solid var(--border);
+}
+
+.outfit-reason {
+  margin: 0;
 }
 
 .outfit-card h3 {

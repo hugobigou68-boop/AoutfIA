@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; object-src 'none'; script-src 'self'; style-src 'self'" />
   <title>OutfIA - Garde-robe Intelligente</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111827" />
@@ -15,23 +16,20 @@
     <div class="brand">
       <span class="logo">Outf<span>IA</span></span>
     </div>
-    <button id="btn-settings" class="icon-btn" title="Paramètres IA">⚙️</button>
   </header>
 
   <main class="container">
-    <!-- Bandeau Météo Géolocalisée -->
-    <section class="weather-card" id="weather-card">
+    <section class="weather-card" id="weather-card" aria-label="Météo locale">
       <div class="weather-info">
-        <span id="weather-icon">📍</span>
+        <span id="weather-icon" aria-hidden="true">📍</span>
         <div>
           <strong id="weather-temp">-- °C</strong>
-          <p id="weather-desc">Chargement de la météo locale...</p>
+          <p id="weather-desc" aria-live="polite">Chargement de la météo locale…</p>
         </div>
       </div>
-      <button id="btn-refresh-weather" class="btn-small">Actualiser</button>
+      <button id="btn-refresh-weather" class="btn-small" type="button">Actualiser</button>
     </section>
 
-    <!-- Onglet : Composer une tenue -->
     <section id="tab-outfit" class="tab-content active">
       <div class="card">
         <h2>Ma tenue du jour</h2>
@@ -39,58 +37,39 @@
         <input
           type="text"
           id="day-context"
-          placeholder="Ex: Cours à la fac, entretien d'embauche, sport, soirée..."
+          maxlength="300"
+          placeholder="Ex. cours, entretien, sport, soirée…"
         />
-        <button id="btn-generate" class="btn-primary">✨ Générer mes tenues avec l'IA</button>
+        <button id="btn-generate" class="btn-primary" type="button">✨ Générer mes tenues avec l’IA</button>
       </div>
-
-      <div id="outfit-results" class="results-area"></div>
+      <div id="outfit-results" class="results-area" aria-live="polite"></div>
     </section>
 
-    <!-- Onglet : Ma Garde-robe -->
     <section id="tab-wardrobe" class="tab-content">
       <div class="card">
         <h2>Ajouter un vêtement</h2>
-        <p class="muted">Prends une photo, l'IA détecte le type, la couleur et la saison.</p>
-        <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
-        <button id="btn-add-photo" class="btn-primary">📷 Prendre / Importer une photo</button>
-        <div id="upload-status" class="status-msg"></div>
+        <p class="muted">La photo est envoyée à Cloudflare Workers AI pour analyse. Aucun jeton n’est demandé aux visiteurs.</p>
+        <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+        <button id="btn-add-photo" class="btn-primary" type="button">📷 Prendre / Importer une photo</button>
+        <div id="upload-status" class="status-msg" aria-live="polite"></div>
       </div>
 
-      <div class="filters">
-        <button class="filter-btn active" data-cat="tous">Tous</button>
-        <button class="filter-btn" data-cat="haut">Hauts</button>
-        <button class="filter-btn" data-cat="bas">Bas</button>
-        <button class="filter-btn" data-cat="manteau">Manteaux</button>
-        <button class="filter-btn" data-cat="chaussures">Chaussures</button>
+      <div class="filters" aria-label="Filtrer les vêtements">
+        <button class="filter-btn active" type="button" data-cat="tous">Tous</button>
+        <button class="filter-btn" type="button" data-cat="haut">Hauts</button>
+        <button class="filter-btn" type="button" data-cat="bas">Bas</button>
+        <button class="filter-btn" type="button" data-cat="manteau">Manteaux</button>
+        <button class="filter-btn" type="button" data-cat="chaussures">Chaussures</button>
       </div>
-
       <div id="wardrobe-grid" class="wardrobe-grid"></div>
     </section>
   </main>
 
-  <!-- Modale Paramètres (Clé API) -->
-  <div id="settings-modal" class="modal hidden">
-    <div class="modal-content">
-      <h3>Configuration IA</h3>
-      <p class="muted">
-        Entre ta clé API <strong>Google Gemini</strong> (gratuite sur Google AI Studio).
-        Elle est stockée uniquement sur ton téléphone.
-      </p>
-      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
-      <div class="modal-actions">
-        <button id="btn-save-key" class="btn-primary">Enregistrer</button>
-        <button id="btn-close-modal" class="btn-secondary">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Navigation basse (mobile-first) -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="tab-outfit">✨ Tenues</button>
-    <button class="nav-btn" data-target="tab-wardrobe">👕 Garde-robe</button>
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" type="button" data-target="tab-outfit">✨ Tenues</button>
+    <button class="nav-btn" type="button" data-target="tab-wardrobe">👕 Garde-robe</button>
   </nav>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
