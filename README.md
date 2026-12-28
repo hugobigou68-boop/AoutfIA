@@ -19,6 +19,12 @@ Workers AI inclut une allocation gratuite de **10 000 Neurons par jour**, réini
 
 La fiche officielle du modèle [Gemma 4 26B A4B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) indique la prise en charge de la vision, une fenêtre de contexte de 256 000 tokens et le zéro data retention. Les photos transmises pour analyse sont envoyées à Cloudflare; les vêtements ajoutés à la garde-robe restent enregistrés dans le stockage local du navigateur.
 
+## Inscription par email
+
+L’inscription et la connexion utilisent Supabase Auth. Un nouveau profil est `pending` jusqu’à la confirmation email puis l’approbation par l’administrateur configuré côté serveur. Seul un administrateur identifié par adresse confirmée peut approuver ou bannir les profils; le backend vérifie la session et le statut à chaque route protégée. La table des profils est privée et les clients `anon`/`authenticated` n’ont pas d’accès direct. Les détails de configuration figurent dans [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
+
+La garde-robe et les photos restent dans le stockage du navigateur; chaque compte utilise une clé locale distincte. L’ancienne clé partagée est transférée au premier compte qui l’ouvre sur cet appareil. La clé publique Supabase est livrée au navigateur; la clé secrète et l’adresse administrateur restent exclusivement dans l’environnement serveur.
+
 ## Protections incluses
 
 - Aucun champ de jeton Cloudflare dans l’interface; les appels au fournisseur partent uniquement du backend.
@@ -38,3 +44,5 @@ Sur Render, le serveur utilise `True-Client-IP` ou `CF-Connecting-IP` pour sépa
 ## Avant de publier
 
 La limitation de débit est en mémoire et disparaît au redémarrage. Le CORS ne bloque pas les clients non navigateur : le service est public et peut consommer le quota Workers AI; surveille le quota Cloudflare. Pour plusieurs instances, ajoute une limitation côté hébergeur ou un stockage partagé. La fiabilité des en-têtes IP doit être vérifiée pour l’hébergement utilisé.
+
+Avant toute publication, appliquer la migration Supabase, activer la confirmation email, autoriser l’URL de retour GitHub Pages, configurer les quatre variables `SUPABASE_*` et les deux variables Cloudflare dans l’environnement privé Render, puis vérifier le compte administrateur confirmé. Le blueprint ne contient aucune valeur secrète. Les tests `npm test` utilisent un serveur Supabase simulé local; ils ne remplacent pas une validation du projet Supabase réel.

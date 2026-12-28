@@ -4,7 +4,8 @@
   "private": true,
   "description": "OutfIA — garde-robe intelligente avec Cloudflare Workers AI côté serveur",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cookies et stockage — AoutfIA — brouillon</title>
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <a class="brand" href="./">AoutfIA</a>
+    <nav aria-label="Pages d’information">
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="cookies.html" aria-current="page">Cookies et stockage</a>
+    </nav>
+  </header>
+
+  <main id="contenu" class="page">
+    <p class="draft-banner" role="status"><strong>Brouillon prépublication — ne pas publier en l’état.</strong> Cet inventaire décrit le code local examiné. Il faut encore vérifier la version publiée et compléter les décisions indiquées entre crochets.</p>
+    <p class="eyebrow">AoutfIA · Traceurs et stockage</p>
+    <h1>Cookies, stockage du navigateur et traceurs</h1>
+    <p class="lead">AoutfIA utilise les stockages nécessaires au fonctionnement de la session et de la garde-robe locale. Le bandeau est informatif : son bouton « Compris » ne recueille pas un consentement à des traceurs facultatifs.</p>
+    <p class="meta">Version de travail examinée le 28 décembre 2026. <a href="./#preferences-cookies">Rouvrir les informations cookies</a>.</p>
+
+    <section>
+      <h2>Cookie de fermeture du bandeau</h2>
+      <p>Le cookie de première partie s’appelle <code>outfia_info_banner_closed</code>. Il mémorise uniquement la fermeture de cette information. Sa durée est de 180 jours (<code>Max-Age=15552000</code>) ; il est défini avec <code>Path=/</code> et <code>SameSite=Lax</code>, et avec <code>Secure</code> sur HTTPS. Aucun attribut <code>Domain</code> n’est défini : le navigateur le limite à l’hôte qui l’a créé. Le script du site peut le lire, donc il n’a pas l’attribut <code>HttpOnly</code>.</p>
+      <p>« Compris » ferme le bandeau et mémorise ce fait ; il n’accepte ni ne refuse de traceurs facultatifs. Pour le revoir, utilisez le bouton « Réouvrir les informations cookies » dans l’application, ou le lien <a href="./#preferences-cookies">Rouvrir les informations cookies</a>. L’adresse <code>#preferences-cookies</code> affiche à nouveau le bandeau après le retour à l’application.</p>
+      <p><strong>[À COMPLÉTER : qualifier juridiquement ce cookie et documenter le régime applicable.]</strong> L’implémentation technique ne suffit pas à établir son traitement juridique.</p>
+    </section>
+
+    <section>
+      <h2>Autres stockages visibles dans le code</h2>
+      <ul>
+        <li><strong>Garde-robe :</strong> photos et descriptions de vêtements dans le <code>localStorage</code>, sous la clé <code>outfia_wardrobe_&lt;identifiant-du-compte&gt;</code>. L’application ne définit pas d’expiration. Les données ne sont pas chiffrées par cette séparation de clés et peuvent être accessibles aux personnes utilisant le même profil de navigateur ou appareil. L’ancienne clé sans identifiant reste séparée et n’est ni importée ni effacée par l’application.</li>
+        <li><strong>Session :</strong> le client Supabase Auth conserve la session dans le stockage local et la renouvelle automatiquement. AoutfIA ne configure pas de durée fixe ; la session reste selon les actions de déconnexion, révocation ou expiration gérées par Supabase.</li>
+        <li><strong>Cache de l’application :</strong> le service worker stocke des fichiers statiques dans Cache Storage. Le code examiné ne met pas la garde-robe ni les réponses des routes API dans ce cache. Le cache est remplacé par les versions suivantes ou supprimé avec les données du site ou les réglages du navigateur ; aucune échéance calendaire n’est définie par AoutfIA.</li>
+        <li><strong>Permission de géolocalisation :</strong> la permission est gérée par le navigateur et n’est pas un cookie AoutfIA. La météo ne déclenche une demande de position qu’après une action de l’utilisateur ; si la permission est accordée, les coordonnées sont envoyées à Open-Meteo.</li>
+        <li><strong>Bibliothèque externe :</strong> le navigateur télécharge le client Supabase depuis jsDelivr. Une requête à un fournisseur externe peut transmettre des informations techniques de connexion, notamment l’adresse IP, selon le fonctionnement du réseau et les traitements applicables.</li>
+      </ul>
+      <p>La garde-robe propose un export JSON vers l’appareil et un effacement des données locales du compte actuellement ouvert. Ces opérations ne suppriment ni les données distantes ni l’ancienne garde-robe sans identifiant. Les réglages du navigateur peuvent effacer les données du site, y compris session, garde-robe, cache et cookie de fermeture ; le bandeau peut alors réapparaître.</p>
+    </section>
+
+    <section>
+      <h2>Traceurs facultatifs et version publiée</h2>
+      <p>Aucun outil d’analytique ou de publicité n’a été repéré dans le code local examiné. Ce constat ne décrit pas à lui seul la version publiée et ne prouve pas l’absence d’un cookie tiers ou d’un autre traceur. Avant publication, il faut auditer les cookies, stockages, requêtes réseau, réponses HTTP, en-têtes et services effectivement utilisés.</p>
+      <p>Aucun bouton « accepter » ou « refuser » des traceurs facultatifs n’est affiché dans cette version locale, car aucun traceur facultatif n’y a été repéré. Si l’audit du déploiement en identifie, il faudra mettre en place le choix et le retrait du consentement requis avant leur dépôt ou lecture, avec des modalités conformes aux règles applicables.</p>
+      <p><strong>[À COMPLÉTER après audit : inventaire constaté des cookies et autres traceurs, éditeur, finalité, durée, destinataires et qualification juridique.]</strong></p>
+    </section>
+
+    <section>
+      <h2>Sources et vérifications avant publication</h2>
+      <ul>
+        <li><a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi">CNIL — cookies et traceurs : que dit la loi ?</a></li>
+        <li><a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/comment-mettre-mon-site-web-en-conformite">CNIL — mettre un site en conformité pour les cookies et traceurs</a></li>
+        <li><a href="https://supabase.com/docs/guides/auth/sessions">Supabase — documentation sur les sessions</a></li>
+        <li><a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr — politique de confidentialité</a></li>
+      </ul>
+      <p>La CNIL rappelle que les cookies et autres accès au terminal peuvent aussi concerner des technologies comme le stockage local. Le régime applicable dépend de la finalité et de la nécessité de chaque opération ; il reste à qualifier pour AoutfIA.</p>
+    </section>
+
+    <p class="closing-note"><strong>Avant publication :</strong> auditer la version déployée, compléter les champs en attente et vérifier l’affichage du bandeau sur mobile et ordinateur. Ce brouillon ne permet pas encore de conclure sur l’ensemble des traceurs réellement utilisés.</p>
+  </main>
+  <footer class="site-footer"><a href="./">Retour à AoutfIA</a><span><a href="confidentialite.html">Lire la notice de confidentialité</a> · <a href="./#preferences-cookies">Rouvrir les informations cookies</a></span></footer>
+</body>
+</html>

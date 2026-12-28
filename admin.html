@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com https://*.supabase.co; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'" />
+  <title>Administration · AoutfIA</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="admin-page">
+  <header class="topbar">
+    <a class="logo" href="./">Outf<span>IA</span></a>
+    <a class="text-link" href="./">Retour à AoutfIA</a>
+  </header>
+  <main class="container admin-container">
+    <section class="card">
+      <p class="eyebrow">Espace privé</p>
+      <h1>Administration des accès</h1>
+      <p class="muted">Valide les demandes après confirmation de l’adresse email, ou suspends un compte.</p>
+      <div id="admin-status" class="status-msg" role="status" aria-live="polite">Vérification des droits administrateur…</div>
+    </section>
+    <section id="admin-panel" class="card" hidden>
+      <div class="admin-heading">
+        <div>
+          <h2>Comptes inscrits</h2>
+          <p class="muted">L’accès à l’application est contrôlé aussi par le serveur.</p>
+        </div>
+        <button id="admin-refresh" class="btn-secondary" type="button">Actualiser</button>
+      </div>
+      <div id="admin-users" class="admin-users" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="legal-links" aria-label="Informations légales">
+    <a href="confidentialite.html">Confidentialité</a>
+    <a href="cookies.html">Cookies</a>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="cookie-consent.js" defer></script>
+  <script src="auth-client.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
