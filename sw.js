@@ -1,9 +1,9 @@
-const CACHE_NAME = "outfia-v9-styles";
+const CACHE_NAME = "outfia-v10-editorial";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./style.css?v=9",
+  "./style.css?v=10",
   "./app.js",
   "./pwa-install.js",
   "./wardrobe-storage.js",

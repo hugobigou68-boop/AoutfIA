@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "OutfIA - Garde-robe Intelligente",
+  "name": "OutfIA — Ta garde-robe, en mieux",
   "short_name": "OutfIA",
-  "description": "Ta garde-robe, tes idées de tenues.",
+  "description": "Des idées de tenues à partir de ta garde-robe.",
   "lang": "fr-FR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111827",
-  "theme_color": "#111827",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
   "orientation": "portrait",
   "icons": [
     {

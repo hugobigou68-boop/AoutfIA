@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://api.open-meteo.com https://aoutfia.onrender.com https://*.supabase.co; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'" />
-  <title>OutfIA - Garde-robe Intelligente</title>
+  <title>OutfIA — Ta garde-robe, en mieux</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#f5f2eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -25,9 +25,27 @@
   <p id="install-app-status" class="install-app-status" role="status" aria-live="polite" hidden></p>
 
   <section id="auth-gate" class="auth-wrap" aria-labelledby="auth-title">
+    <div class="auth-intro">
+      <p class="eyebrow">Le vestiaire intelligent</p>
+      <h1>Ta garde-robe,<br /><em>en mieux.</em></h1>
+      <span class="editorial-rule" aria-hidden="true"></span>
+      <p class="intro-copy">Des tenues pensées pour ta journée, à partir de ce que tu possèdes déjà.</p>
+      <div class="editorial-mark" aria-hidden="true">
+        <span class="mark-panel"></span>
+        <span class="mark-orbit"></span>
+        <span class="mark-sun"></span>
+        <span class="mark-line"></span>
+        <span class="mark-caption">OUTFIA / STYLE AU QUOTIDIEN</span>
+      </div>
+      <div class="intro-points" aria-label="L’approche AoutfIA">
+        <div><span class="point-number">01</span><span><strong>Ta garde-robe</strong><small>Les pièces que tu as déjà.</small></span></div>
+        <div><span class="point-number">02</span><span><strong>Ton contexte</strong><small>La tenue qui suit ta journée.</small></span></div>
+        <div><span class="point-number">03</span><span><strong>Un choix plus simple</strong><small>Des idées claires, sans surcharge.</small></span></div>
+      </div>
+    </div>
     <div class="auth-card">
-      <p class="eyebrow">Ta garde-robe, tes idées</p>
-      <h1 id="auth-title">Créer mon compte</h1>
+      <p class="eyebrow">Bienvenue chez AoutfIA</p>
+      <h2 id="auth-title">Créer mon compte</h2>
       <p class="muted">Inscris-toi avec ton email. L’accès à AoutfIA sera activé après confirmation de l’adresse et validation par l’administrateur.</p>
       <p class="privacy-note"><strong>Avant de créer le compte :</strong> ton email et ton mot de passe sont transmis à Supabase pour gérer la connexion. Lis les informations sur <a href="confidentialite.html">la confidentialité</a> et <a href="cookies.html">les cookies</a> avant l’inscription.</p>
       <form id="auth-form">
@@ -49,19 +67,26 @@
     </div>
   </section>
 
-  <section id="account-state" class="auth-wrap" hidden aria-live="polite">
+  <section id="account-state" class="auth-wrap auth-wrap--state" hidden aria-live="polite">
     <div class="auth-card state-card">
       <p class="eyebrow">Compte AoutfIA</p>
-      <h1>État de ta demande</h1>
+      <h2>État de ta demande</h2>
       <p id="account-status-message" class="status-msg" data-kind="pending" role="status"></p>
       <button id="check-access" class="btn-secondary" type="button">Vérifier à nouveau</button>
     </div>
   </section>
 
   <main id="app-shell" class="container" hidden>
+    <section class="app-heading" aria-label="Ton espace">
+      <div>
+        <p class="eyebrow">Ton espace</p>
+        <h1>Composer ma tenue</h1>
+      </div>
+      <p class="app-heading-note">Le bon choix, parmi les pièces que tu aimes déjà.</p>
+    </section>
     <section class="weather-card" id="weather-card" aria-label="Météo locale">
       <div class="weather-info">
-        <span id="weather-icon" aria-hidden="true">📍</span>
+        <span id="weather-icon" aria-hidden="true">01</span>
         <div>
           <strong id="weather-temp">-- °C</strong>
           <p id="weather-desc" aria-live="polite">La météo n’est pas chargée. Choisis l’action ci-dessous pour la demander.</p>
@@ -73,24 +98,27 @@
 
     <section id="tab-outfit" class="tab-content active">
       <div class="card">
+        <p class="eyebrow">Une idée pour aujourd’hui</p>
         <h2>Ma tenue du jour</h2>
         <label for="day-context">Quel est le contexte de ta journée ?</label>
         <input type="text" id="day-context" maxlength="300" placeholder="Ex. cours, entretien, sport, soirée…" />
         <p class="privacy-warning">Avant de générer : le contexte saisi, la météo et les descriptions de tes vêtements (nom, catégorie, couleur, style et saison) sont envoyés au backend AoutfIA hébergé sur Render, puis transmis à Cloudflare Workers AI pour composer les tenues. Les photos ne sont pas jointes à cette demande.</p>
-        <button id="btn-generate" class="btn-primary" type="button">✨ Générer mes tenues avec l’IA</button>
+        <button id="btn-generate" class="btn-primary" type="button">Générer mes tenues avec l’IA</button>
       </div>
       <div id="outfit-results" class="results-area" aria-live="polite"></div>
     </section>
 
     <section id="tab-wardrobe" class="tab-content">
       <div class="card">
+        <p class="eyebrow">Tes pièces, bien rangées</p>
         <h2>Ajouter un vêtement</h2>
         <p class="privacy-warning"><strong>Avant l’envoi :</strong> la photo est compressée sur cet appareil, envoyée au backend AoutfIA hébergé sur Render, puis transmise à Cloudflare Workers AI pour analyse. La photo analysée est aussi enregistrée dans la garde-robe locale de ce compte sur cet appareil ; elle n’est donc pas uniquement conservée localement. Évite les visages et les documents contenant des informations sensibles.</p>
         <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
-        <button id="btn-add-photo" class="btn-primary" type="button">📷 Prendre / Importer une photo</button>
+        <button id="btn-add-photo" class="btn-primary" type="button">Prendre / importer une photo</button>
         <div id="upload-status" class="status-msg" aria-live="polite"></div>
       </div>
       <div class="card danger-zone">
+        <p class="eyebrow">Gestion des données</p>
         <h2>Effacer ma garde-robe locale</h2>
         <p class="muted">Cette action efface uniquement la garde-robe enregistrée sur cet appareil pour le compte actuellement connecté. Elle ne modifie ni les autres comptes, ni un compte ou des données distants, ni les anciennes données locales non attribuées.</p>
         <div class="local-data-actions">
@@ -112,8 +140,8 @@
   </main>
 
   <nav id="bottom-nav" class="bottom-nav" aria-label="Navigation principale" hidden>
-    <button class="nav-btn active" type="button" data-target="tab-outfit">✨ Tenues</button>
-    <button class="nav-btn" type="button" data-target="tab-wardrobe">👕 Garde-robe</button>
+    <button class="nav-btn active" type="button" data-target="tab-outfit">Tenues</button>
+    <button class="nav-btn" type="button" data-target="tab-wardrobe">Garde-robe</button>
   </nav>
 
   <footer class="legal-links" aria-label="Informations légales">

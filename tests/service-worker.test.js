@@ -15,7 +15,7 @@ function loadWorker({ online = true } = {}) {
   const entries = new Map([
     [new URL("./", BASE).href, "cached-home"],
     [new URL("./index.html", BASE).href, "cached-index"],
-    [new URL("./style.css?v=9", BASE).href, "cached-css"],
+    [new URL("./style.css?v=10", BASE).href, "cached-css"],
   ]);
   let networkRequests = 0;
   const cache = {
@@ -55,14 +55,14 @@ function loadWorker({ online = true } = {}) {
 
 test("la feuille versionnée contourne l’ancien cache et figure dans le précache", () => {
   const worker = loadWorker();
-  assert.equal(worker.config.CACHE_NAME, "outfia-v9-styles");
-  assert.ok(worker.config.ASSETS.includes("./style.css?v=9"));
+  assert.equal(worker.config.CACHE_NAME, "outfia-v10-editorial");
+  assert.ok(worker.config.ASSETS.includes("./style.css?v=10"));
   for (const page of ["index.html", "admin.html"]) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-    assert.match(html, /href="style\.css\?v=9"/);
+    assert.match(html, /href="style\.css\?v=10"/);
   }
   const oldCssUrl = new URL("style.css", BASE).href;
-  const newCssUrl = new URL("style.css?v=9", BASE).href;
+  const newCssUrl = new URL("style.css?v=10", BASE).href;
   assert.notEqual(oldCssUrl, newCssUrl, "le cache historique correspond à l’URL complète");
 });
 
@@ -70,7 +70,7 @@ test("les pages privilégient le réseau et les ressources utilisent le cache", 
   const worker = loadWorker();
   assert.equal(await worker.request("index.html"), "network-response");
   assert.equal(worker.networkRequests(), 1);
-  assert.equal(await worker.request("style.css?v=9", "no-cors"), "cached-css");
+  assert.equal(await worker.request("style.css?v=10", "no-cors"), "cached-css");
   assert.equal(worker.networkRequests(), 1);
   assert.equal(await worker.request("https://other.test/index.html"), undefined);
   assert.equal(await worker.request("/api/test"), undefined);
